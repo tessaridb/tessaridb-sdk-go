@@ -37,6 +37,11 @@ type TableKind struct{}
 type RegexKind struct{}
 type GeometryKind struct{}
 
+// FoldStateKind is a fold's state: the one JSON shape that names itself
+// ({"$fold_state": name, "state": …}), because JSON has no literal for it.
+// The inner state has no declared kind and is read structurally.
+type FoldStateKind struct{}
+
 // RecordKind carries the identity's kind, because the JSON cannot. "users:7" is
 // the integer 7 and the text '7' written identically (§5.7.1), and those are the
 // two cases the corpus uses to prove a reader honours what it was told rather
@@ -62,24 +67,25 @@ type ObjectKind struct{ Fields map[string]Kind }
 
 type RangeKind struct{ Of Kind }
 
-func (NullKind) isKind()     {}
-func (BoolKind) isKind()     {}
-func (IntegerKind) isKind()  {}
-func (DecimalKind) isKind()  {}
-func (FloatKind) isKind()    {}
-func (StringKind) isKind()   {}
-func (BytesKind) isKind()    {}
-func (DurationKind) isKind() {}
-func (DatetimeKind) isKind() {}
-func (UUIDKind) isKind()     {}
-func (TableKind) isKind()    {}
-func (RegexKind) isKind()    {}
-func (GeometryKind) isKind() {}
-func (RecordKind) isKind()   {}
-func (ArrayKind) isKind()    {}
-func (SetKind) isKind()      {}
-func (ObjectKind) isKind()   {}
-func (RangeKind) isKind()    {}
+func (NullKind) isKind()      {}
+func (BoolKind) isKind()      {}
+func (IntegerKind) isKind()   {}
+func (DecimalKind) isKind()   {}
+func (FloatKind) isKind()     {}
+func (StringKind) isKind()    {}
+func (BytesKind) isKind()     {}
+func (DurationKind) isKind()  {}
+func (DatetimeKind) isKind()  {}
+func (UUIDKind) isKind()      {}
+func (TableKind) isKind()     {}
+func (RegexKind) isKind()     {}
+func (FoldStateKind) isKind() {}
+func (GeometryKind) isKind()  {}
+func (RecordKind) isKind()    {}
+func (ArrayKind) isKind()     {}
+func (SetKind) isKind()       {}
+func (ObjectKind) isKind()    {}
+func (RangeKind) isKind()     {}
 
 // IDKind names which of the four record identities a field holds.
 type IDKind int

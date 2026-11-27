@@ -98,6 +98,10 @@ func writeValue(w *writer, v Value) error {
 	case Regex:
 		w.u8(tagRegex)
 		w.text(v.Pattern)
+	case FoldState:
+		w.u8(tagFoldState)
+		w.text(v.Fold)
+		return writeValue(w, v.State)
 	default:
 		return protocolf("a value this build cannot write: %T", v)
 	}

@@ -24,7 +24,13 @@ const jsonCasesWhenWritten = 59
 // §5.7.1: a float is normalised when the value is built, so -0.0 and 0.0 are one
 // value and it writes as 0. The corpus carries the case to make a client SAY so
 // rather than quietly reporting a sign it did not receive.
-const unrecoverable = "float-negative-zero"
+// fold-state-of-none-is-null joins it for the same class of reason: a
+// state's none is written null — the one position none is not omitted —
+// and reads back as null.
+var unrecoverable = map[string]bool{
+	"float-negative-zero":        true,
+	"fold-state-of-none-is-null": true,
+}
 
 type jsonCase struct {
 	Name    string          `json:"name"`
@@ -92,6 +98,8 @@ func kindOf(t *testing.T, raw json.RawMessage) Kind {
 		return TableKind{}
 	case "regex":
 		return RegexKind{}
+	case "fold_state":
+		return FoldStateKind{}
 	case "geometry":
 		return GeometryKind{}
 	case "record":
@@ -178,7 +186,7 @@ func TestEveryJSONCorpusCaseReadsBackToItsValue(t *testing.T) {
 			}
 			got, err := Interpret(source, kindOf(t, c.Value), names)
 
-			if c.Name == unrecoverable {
+			if unrecoverable[c.Name] {
 				named++
 				if err != nil {
 					t.Fatalf("this case is lossy, not unreadable: %v", err)

@@ -2,6 +2,7 @@ package tessaridb
 
 import (
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"strconv"
 )
@@ -97,6 +98,20 @@ func Interpret(j any, kind Kind, names Names) (Value, error) {
 		// same language, and presenting one's answer as the other's is a lie.
 		pattern, err := jsonText(j, "a regex")
 		return Regex{Pattern: pattern}, err
+	case FoldStateKind:
+		held, ok := j.(map[string]any)
+		if !ok {
+			return nil, fmt.Errorf("tessaridb: a fold's state, got %T", j)
+		}
+		fold, ok := held["$fold_state"].(string)
+		if !ok {
+			return nil, fmt.Errorf("tessaridb: a fold's name, got %T", held["$fold_state"])
+		}
+		state, err := jsonUntyped(held["state"])
+		if err != nil {
+			return nil, err
+		}
+		return FoldState{Fold: fold, State: state}, nil
 
 	case TableKind:
 		source, err := jsonText(j, "a table")
@@ -215,4 +230,54 @@ func jsonBound(j any, of Kind, names Names) (Bound, error) {
 		return Excluded{Value: value}, nil
 	}
 	return nil, fmt.Errorf("tessaridb: %q is not included, excluded or unbounded", which)
+}
+
+// jsonUntyped reads a value with no declared kind — the inside of a fold's
+// state is the one place this happens. JSON blurs integer with float and
+// none with null, so the reading is structural; the fold's name is exact,
+// and a client that only displays the state loses nothing.
+func jsonUntyped(j any) (Value, error) {
+	switch held := j.(type) {
+	case nil:
+		return Null{}, nil
+	case bool:
+		return Bool{Value: held}, nil
+	case json.Number:
+		if whole, err := held.Int64(); err == nil {
+			return Integer{Value: whole}, nil
+		}
+		part, err := held.Float64()
+		if err != nil {
+			return nil, fmt.Errorf("tessaridb: not a JSON number: %q", held.String())
+		}
+		return Float{Value: part}, nil
+	case float64:
+		if held == float64(int64(held)) {
+			return Integer{Value: int64(held)}, nil
+		}
+		return Float{Value: held}, nil
+	case string:
+		return Text{Value: held}, nil
+	case []any:
+		items := make([]Value, 0, len(held))
+		for _, item := range held {
+			value, err := jsonUntyped(item)
+			if err != nil {
+				return nil, err
+			}
+			items = append(items, value)
+		}
+		return Array{Items: items}, nil
+	case map[string]any:
+		fields := make(map[string]Value, len(held))
+		for name, item := range held {
+			value, err := jsonUntyped(item)
+			if err != nil {
+				return nil, err
+			}
+			fields[name] = value
+		}
+		return Object{Fields: fields}, nil
+	}
+	return nil, fmt.Errorf("tessaridb: not a JSON value: %T", j)
 }
