@@ -104,6 +104,16 @@ func readValue(r *reader) (Value, error) {
 	case tagRegex:
 		p, err := r.text("a regex")
 		return Regex{Pattern: p}, err
+	case tagFoldState:
+		fold, err := r.text("a fold's name")
+		if err != nil {
+			return nil, err
+		}
+		state, err := readValue(r)
+		if err != nil {
+			return nil, err
+		}
+		return FoldState{Fold: fold, State: state}, nil
 	default:
 		// An unknown tag is an error rather than a guess: a value has no length
 		// to skip over, so there is nothing to step past.

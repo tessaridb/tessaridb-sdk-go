@@ -218,6 +218,15 @@ func valueOf(t *testing.T, raw json.RawMessage) Value {
 		return Geometry{Shape: shapeOf(t, body)}
 	case "regex":
 		return Regex{Pattern: str(t, body)}
+	case "fold_state":
+		var held struct {
+			Fold  string          `json:"fold"`
+			State json.RawMessage `json:"state"`
+		}
+		if err := json.Unmarshal(body, &held); err != nil {
+			t.Fatalf("a fold's state: %v", err)
+		}
+		return FoldState{Fold: held.Fold, State: valueOf(t, held.State)}
 	default:
 		t.Fatalf("the corpus carries a value tag this test does not translate: %q", tag)
 		return nil

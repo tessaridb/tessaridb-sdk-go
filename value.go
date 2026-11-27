@@ -97,25 +97,35 @@ type Geometry struct{ Shape Shape }
 // store's semantics — Go's RE2 and the store's engine are not the same language.
 type Regex struct{ Pattern string }
 
-func (None) isValue()     {}
-func (Null) isValue()     {}
-func (Bool) isValue()     {}
-func (Integer) isValue()  {}
-func (Float) isValue()    {}
-func (Decimal) isValue()  {}
-func (Text) isValue()     {}
-func (Bytes) isValue()    {}
-func (Duration) isValue() {}
-func (Datetime) isValue() {}
-func (UUID) isValue()     {}
-func (Table) isValue()    {}
-func (Record) isValue()   {}
-func (Array) isValue()    {}
-func (Object) isValue()   {}
-func (Set) isValue()      {}
-func (Range) isValue()    {}
-func (Geometry) isValue() {}
-func (Regex) isValue()    {}
+// FoldState is a fold's state: the accumulator a grouping read can store and
+// merge. The fold's name travels with the state so a merge offered another
+// fold's state can refuse rather than mis-add — the name is part of the
+// value, not metadata about it.
+type FoldState struct {
+	Fold  string
+	State Value
+}
+
+func (None) isValue()      {}
+func (Null) isValue()      {}
+func (Bool) isValue()      {}
+func (Integer) isValue()   {}
+func (Float) isValue()     {}
+func (Decimal) isValue()   {}
+func (Text) isValue()      {}
+func (Bytes) isValue()     {}
+func (Duration) isValue()  {}
+func (Datetime) isValue()  {}
+func (UUID) isValue()      {}
+func (Table) isValue()     {}
+func (Record) isValue()    {}
+func (Array) isValue()     {}
+func (Object) isValue()    {}
+func (Set) isValue()       {}
+func (Range) isValue()     {}
+func (Geometry) isValue()  {}
+func (Regex) isValue()     {}
+func (FoldState) isValue() {}
 
 // A RecordID is a record's identity within its table. The four variants are
 // fixed forever.
