@@ -61,6 +61,7 @@ there is nothing to publish and nothing to reserve.
 | JSON values and outcomes — §5.6, §5.7              | **done**, 58/59 values, 20/20 outcomes        |
 | session token — §5.8                               | **done**, open once, `Bearer` thereafter      |
 | following a redirect — §3.12                       | **done**, against scripted nodes              |
+| app surface (ADR-0149) — auth, records builder, spaces, buckets, graphs, series, operations | **done**, exercised against a running node |
 | `/watch`, `/metrics`, `POST /password`             | not yet                                       |
 
 ```go
